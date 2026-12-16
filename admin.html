@@ -7,7 +7,7 @@
   <title>Panel Admin — illham</title>
   <link rel="icon" type="image/png" href="favicon.png?v=3"/>
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1"/>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,900;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,900;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -32,20 +32,6 @@
     }
 
     a { color: inherit; }
-
-    /* HEADER */
-    header {
-      display:flex; align-items:center; justify-content:space-between;
-      padding: 1.2rem 2rem; background: var(--white); border-bottom: 1px solid var(--light);
-      position: sticky; top: 0; z-index: 10;
-    }
-    header img { height: 30px; mix-blend-mode: multiply; }
-    .logout-btn {
-      font-size:.68rem; letter-spacing:.14em; text-transform:uppercase;
-      background: none; border: 1px solid var(--mid); color: var(--charcoal);
-      border-radius: 8px; padding: .55rem 1.2rem; cursor: pointer; transition: background .2s;
-    }
-    .logout-btn:hover { background: var(--light); }
 
     /* LOGIN */
     .login-wrap { display:flex; align-items:center; justify-content:center; min-height: 90vh; padding: 1.5rem; }
@@ -83,21 +69,63 @@
     .msg.error { display:block; background:#FBEAE7; color: var(--error); }
     .msg.ok { display:block; background:#E9F1EA; color: var(--ok); }
 
-    /* NAVBAR */
-    .navbar {
-      display:flex; gap:.3rem; padding: 0 2rem; background: var(--white);
-      border-bottom: 1px solid var(--light); overflow-x:auto;
+    /* NAVBAR SISI (design sama macam Zak Financial, warna jenama illham) */
+    .sprite { position:absolute; width:0; height:0; overflow:hidden; }
+    .ico { width:1.25rem; height:1.25rem; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .shell { --side-w:14.5rem; display:grid; grid-template-columns: var(--side-w) minmax(0,1fr); min-height:100vh; transition: grid-template-columns .2s ease; }
+    .shell.collapsed { --side-w:4.5rem; }
+    .side {
+      position:sticky; top:0; height:100vh; height:100dvh; background: var(--white); border-right:1px solid var(--light);
+      display:flex; flex-direction:column; gap:14px; padding:16px 12px; z-index:20; min-width:0;
     }
-    .navlink {
-      font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color: var(--mid);
-      background:none; border:none; border-bottom: 2px solid transparent;
-      padding: 1rem .9rem; cursor:pointer; white-space:nowrap; transition: color .2s, border-color .2s;
+    .side-head { padding:2px 4px 6px; overflow:hidden; white-space:nowrap; }
+    .brand { display:flex; align-items:center; gap:10px; font-family:'Playfair Display', serif; font-weight:600; font-size:1.15rem; }
+    .brand-mark { width:34px; height:34px; flex:none; border-radius:8px; background: var(--ink); display:grid; place-items:center; isolation:isolate; overflow:hidden; }
+    .brand-mark img { width:28px; height:28px; object-fit:contain; filter:invert(1); mix-blend-mode:screen; }
+    .side-toggle {
+      position:absolute; top:20px; right:-13px; width:26px; height:26px; border-radius:50%; padding:0; cursor:pointer;
+      border:1px solid var(--light); background: var(--white); color: var(--ink); display:grid; place-items:center;
+      box-shadow: 0 1px 2px rgba(44,36,32,.06), 0 4px 16px rgba(44,36,32,.06);
     }
-    .navlink:hover { color: var(--charcoal); }
-    .navlink.active { color: var(--ink); border-bottom-color: var(--ink); }
+    .side-toggle .ico { width:16px; height:16px; transition: transform .2s; }
+    .side-toggle:hover { border-color: var(--mid); }
+    .collapsed .side-toggle .ico { transform: rotate(180deg); }
+    .navbar { display:flex; flex-direction:column; gap:2px; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+    .nav-gap { flex:1; min-height:12px; }
+    .navlink, .nav-btn {
+      appearance:none; border:0; background:none; font-family:'DM Sans', sans-serif; font-size:.94rem; font-weight:600; color:#75695F;
+      display:flex; align-items:center; gap:12px; width:100%; flex:none; padding:10px 12px; border-radius:10px;
+      cursor:pointer; white-space:nowrap; text-align:left; transition: background .15s, color .15s;
+    }
+    .navlink:hover, .nav-btn:hover { color: var(--ink); background: var(--cream); }
+    .navlink.active { color: var(--ink); background: var(--blush); }
+    .navlink:focus-visible, .nav-btn:focus-visible { outline:2px solid var(--charcoal); outline-offset:-2px; }
+    .side-foot { border-top:1px solid var(--light); padding-top:10px; }
+    #logoutBtn:hover { color: var(--error); background:#FBEAE7; }
+    .mtop, .side-backdrop { display:none; }
+    .icon-btn { appearance:none; border:1px solid var(--light); background: var(--white); color: var(--ink); width:38px; height:38px; border-radius:10px; display:grid; place-items:center; cursor:pointer; padding:0; }
+
+    @media (min-width: 761px) {
+      .collapsed .nl { display:none; }
+      .collapsed .navlink, .collapsed .nav-btn { justify-content:center; padding:10px 0; }
+      .collapsed .side-head .brand { justify-content:center; }
+    }
+    /* telefon: bar atas + laci sisi */
+    @media (max-width: 760px) {
+      .shell, .shell.collapsed { display:block; --side-w:16.25rem; }
+      .mtop { display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:15; background: var(--white); border-bottom:1px solid var(--light); padding:10px 16px; }
+      .mtop-title { margin-left:auto; font-weight:600; color:#75695F; font-size:.88rem; }
+      .side { position:fixed; left:0; top:0; width: var(--side-w); transform: translateX(-105%); visibility:hidden; transition: transform .22s ease, visibility .22s; }
+      .shell.drawer .side { transform:none; visibility:visible; box-shadow:0 10px 40px rgba(44,36,32,.25); }
+      .shell.drawer .side-backdrop { display:block; position:fixed; inset:0; background: rgba(44,36,32,.35); z-index:19; }
+      .collapsed .side-toggle .ico { transform:none; }
+      .side-toggle { right:12px; top:20px; box-shadow:none; }
+    }
 
     /* DASHBOARD */
-    main { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+    main { width:100%; min-width:0; padding: 2rem; max-width: 1164px; margin: 0 auto; }
+    .section { container-type: inline-size; } /* susun atur dalam tab ikut lebar kandungan, bukan skrin */
+    @media (max-width: 760px) { main { padding: 1.2rem 1rem 4rem; } }
     .section { display: block; }
     .toolbar { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom: 1.6rem; }
     .tab {
@@ -274,11 +302,11 @@
     .slide-canvas-wrap canvas.has-image { cursor: grab; }
     .slide-canvas-wrap canvas.has-image.dragging { cursor: grabbing; }
 
-    @media (max-width: 760px) {
+    @container (max-width: 620px) {
       .tiktok-editor-grid { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 760px) {
+    @container (max-width: 620px) {
       .order-card { grid-template-columns: 1fr; }
       .order-left { border-right:none; border-bottom:1px solid var(--light); }
       .grid-2 { grid-template-columns: 1fr; }
@@ -308,7 +336,7 @@
 
     .quote-paper {
       background:#fff; border:1px solid var(--light); padding: 2.2rem 2rem; color: var(--ink);
-      box-shadow: 0 10px 40px rgba(44,36,32,0.06); position: sticky; top: 90px;
+      box-shadow: 0 10px 40px rgba(44,36,32,0.06); position: sticky; top: 20px;
     }
     .qp-head { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1.6rem; }
     .qp-head img { height: 34px; mix-blend-mode: multiply; }
@@ -333,7 +361,7 @@
     .qp-notes b { display:block; font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; color: var(--mid); font-weight:400; margin-bottom:.3rem; }
     .qp-foot { margin-top:1.8rem; text-align:center; font-family:'Playfair Display', serif; font-style:italic; font-size:.85rem; color: var(--charcoal); }
 
-    @media (max-width: 860px) {
+    @container (max-width: 780px) {
       .quote-grid { grid-template-columns: 1fr; }
       .quote-paper { position: static; padding: 1.5rem 1.1rem; }
       .qp-head { flex-direction:column; }
@@ -343,6 +371,9 @@
     @media print {
       @page { size: A4; margin: 14mm; }
       body { background:#fff; }
+      .side, .mtop, .side-backdrop { display:none !important; }
+      .shell { display:block; }
+      .section { container-type: normal; }
       body * { visibility:hidden; }
       #quotePaper, #quotePaper * { visibility:visible; }
       #quotePaper { position:absolute; left:0; top:0; width:100%; border:none; box-shadow:none; padding:0; }
@@ -390,20 +421,44 @@
 </div>
 
 <div id="dashboardView" style="display:none">
-  <header>
-    <img src="illham-logo.png?v=2" alt="illham"/>
-    <button class="logout-btn" id="logoutBtn">Log Keluar</button>
-  </header>
-  <nav class="navbar">
-    <button class="navlink active" data-section="ringkasan">Ringkasan</button>
-    <button class="navlink" data-section="tempahan">Semua Tempahan</button>
-    <button class="navlink" data-section="pelanggan">Pelanggan</button>
-    <button class="navlink" data-section="kewangan">Kewangan</button>
-    <button class="navlink" data-section="sebutharga">Sebut Harga</button>
-    <button class="navlink" data-section="karya">Karya</button>
-    <button class="navlink" data-section="tiktok">Draf TikTok</button>
-    <button class="navlink" data-section="tetapan">Tetapan</button>
-  </nav>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-rekod" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l1.5 1.5L13 10M9 16h6"/></symbol>
+  <symbol id="i-gaji" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/><path d="M6 6V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-art" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 9v6l4.5-3-4.5-3z"/></symbol>
+</svg>
+<div class="shell" id="shell">
+  <div class="mtop">
+    <button class="icon-btn" id="sideOpen" aria-label="Buka menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <div class="brand"><span class="brand-mark"><img src="favicon.png?v=3" alt=""/></span><span class="nl">illham</span></div>
+    <span class="mtop-title" id="mtopTitle">Ringkasan</span>
+  </div>
+  <div class="side-backdrop" id="sideBackdrop"></div>
+  <aside class="side" id="side" aria-label="Navigasi">
+    <button class="side-toggle" id="sideToggle" aria-label="Kecilkan / besarkan menu" title="Kecilkan / besarkan"><svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <div class="side-head"><div class="brand"><span class="brand-mark"><img src="favicon.png?v=3" alt=""/></span><span class="nl">illham</span></div></div>
+    <nav class="navbar">
+      <button class="navlink active" data-section="ringkasan" title="Ringkasan"><svg class="ico" aria-hidden="true"><use href="#i-dash"/></svg><span class="nl">Ringkasan</span></button>
+      <button class="navlink" data-section="tempahan" title="Semua Tempahan"><svg class="ico" aria-hidden="true"><use href="#i-rekod"/></svg><span class="nl">Semua Tempahan</span></button>
+      <button class="navlink" data-section="pelanggan" title="Pelanggan"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span class="nl">Pelanggan</span></button>
+      <button class="navlink" data-section="kewangan" title="Kewangan"><svg class="ico" aria-hidden="true"><use href="#i-gaji"/></svg><span class="nl">Kewangan</span></button>
+      <button class="navlink" data-section="sebutharga" title="Sebut Harga"><svg class="ico" aria-hidden="true"><use href="#i-quote"/></svg><span class="nl">Sebut Harga</span></button>
+      <button class="navlink" data-section="karya" title="Karya"><svg class="ico" aria-hidden="true"><use href="#i-art"/></svg><span class="nl">Karya</span></button>
+      <button class="navlink" data-section="tiktok" title="Draf TikTok"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg><span class="nl">Draf TikTok</span></button>
+      <span class="nav-gap"></span>
+      <button class="navlink" data-section="tetapan" title="Tetapan"><svg class="ico" aria-hidden="true"><use href="#i-set"/></svg><span class="nl">Tetapan</span></button>
+    </nav>
+    <div class="side-foot">
+      <button class="nav-btn" id="logoutBtn" title="Log Keluar"><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg><span class="nl">Log Keluar</span></button>
+    </div>
+  </aside>
   <main>
 
     <section id="section-ringkasan" class="section">
@@ -624,6 +679,7 @@
     </section>
 
   </main>
+</div>
 </div>
 
 <script type="module">
@@ -892,9 +948,36 @@
     await startEnroll();
   });
 
+  // ---------- navbar sisi: anak panah kecil/besar (diingati per peranti) · laci di telefon ----------
+  const shell = document.getElementById('shell');
+  const sideToggle = document.getElementById('sideToggle');
+  const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+  const setDrawer = (on) => shell.classList.toggle('drawer', on);
+  function setCollapsed(on) {
+    shell.classList.toggle('collapsed', on);
+    sideToggle.setAttribute('aria-expanded', String(!on));
+    try { localStorage.setItem('illham-admin-side', on ? '1' : '0'); } catch (_) {}
+  }
+  let sideSaved = false;
+  try { sideSaved = localStorage.getItem('illham-admin-side') === '1'; } catch (_) {}
+  setCollapsed(sideSaved);
+  sideToggle.addEventListener('click', () => (isPhone() ? setDrawer(false) : setCollapsed(!shell.classList.contains('collapsed'))));
+  document.getElementById('sideOpen').addEventListener('click', () => setDrawer(true));
+  document.getElementById('sideBackdrop').addEventListener('click', () => setDrawer(false));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+
+  function setActiveNav(section) {
+    navLinks.forEach(l => {
+      const on = l.dataset.section === section;
+      l.classList.toggle('active', on);
+      if (on) document.getElementById('mtopTitle').textContent = l.title;
+    });
+    setDrawer(false);
+  }
+
   function showDashboard() {
     showView('dashboard');
-    navLinks.forEach(l => l.classList.toggle('active', l.dataset.section === 'ringkasan'));
+    setActiveNav('ringkasan');
     document.querySelectorAll('.section').forEach(s => s.style.display = s.id === 'section-ringkasan' ? 'block' : 'none');
     loadOrders();
   }
@@ -902,9 +985,9 @@
   let tiktokLoaded = false;
   navLinks.forEach(link => {
     link.addEventListener('click', () => {
-      navLinks.forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
       const target = link.dataset.section;
+      setActiveNav(target);
+      window.scrollTo(0, 0);
       document.querySelectorAll('.section').forEach(s => s.style.display = s.id === `section-${target}` ? 'block' : 'none');
       if (target === 'tiktok' && !tiktokLoaded) {
         tiktokLoaded = true;
@@ -1752,7 +1835,7 @@
     customersList.querySelectorAll('.customer-row').forEach(row => {
       row.addEventListener('click', () => {
         customerEmailFilter = row.dataset.email;
-        document.querySelectorAll('.navlink').forEach(l => l.classList.toggle('active', l.dataset.section === 'tempahan'));
+        setActiveNav('tempahan');
         document.querySelectorAll('.section').forEach(s => s.style.display = s.id === 'section-tempahan' ? 'block' : 'none');
         render();
       });
@@ -1804,7 +1887,7 @@
         const order = allOrders.find(o => o.id === row.dataset.id);
         if (!order) return;
         customerEmailFilter = order.email;
-        document.querySelectorAll('.navlink').forEach(l => l.classList.toggle('active', l.dataset.section === 'tempahan'));
+        setActiveNav('tempahan');
         document.querySelectorAll('.section').forEach(s => s.style.display = s.id === 'section-tempahan' ? 'block' : 'none');
         render();
       });

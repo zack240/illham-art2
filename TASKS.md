@@ -24,6 +24,7 @@ Shared progress log between the WFH laptop and the 10camp office PC. Update this
 - 2026-11-01 (WFH laptop): file created, then rebased on top of 28 commits pushed from elsewhere (likely the office PC) between 2026-08-15 and now that this laptop hadn't pulled yet — this laptop's memory of this repo was stale. Worth re-checking `git log` for real state before assuming where things left off, going forward. Repo now clean, `main` up to date with `origin/main`, last commit `ceec355`.
 
 ## Done (recent)
+- 2026-12-16 (laptop HP): navbar admin.html jadi navbar sisi macam Zak Financial (ikon, kecil/besar, laci di telefon). Susun atur dalam tab kini ikut lebar kandungan (`@container`). Guna `setActiveNav()` bila tukar tab dari kod.
 - `f9079d0` Tab "Sebut Harga" di admin.html (dari laptop HP): jana quotation, cetak/PDF, hantar WhatsApp, salin teks. Frontend sahaja, draf dalam localStorage browser (tiada DB). Kalau nak simpan sejarah quotation dalam DB, buat di PC office (table + migration baru).
 - `ceec355` Add estimated size note to hero description
 - `d27fd5e` Change wording from budi bicara anda to budi bicara sesama
