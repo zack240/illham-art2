@@ -295,6 +295,9 @@
       border:1px solid var(--light); border-radius:6px; padding:.4rem .8rem; cursor:pointer;
     }
     .slide-tab.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .slide-tab[data-idx] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .slide-tabs.is-sorting, .slide-tabs.is-sorting .slide-tab { cursor: grabbing; }
+    .slide-tab.dragging { opacity: .75; border-color: var(--mauve); box-shadow: 0 6px 16px rgba(44,36,32,.18); transform: translateY(-2px); }
     .slide-tab-add { border-style:dashed; color: var(--charcoal); }
     .slide-tab-add:hover { border-color: var(--mauve); background: var(--light); }
     .slide-canvas-wrap { max-width: 260px; margin: 0 auto 1.2rem; }
@@ -1260,10 +1263,12 @@
 
   function renderSlideTabs() {
     slideTabs.innerHTML = currentDraft.slides.map((s, i) =>
-      `<button type="button" class="slide-tab ${i === activeSlideIndex ? 'active' : ''}" data-idx="${i}">Slide ${i + 1}</button>`
+      `<button type="button" class="slide-tab ${i === activeSlideIndex ? 'active' : ''}" data-idx="${i}" title="Klik untuk buka · seret untuk ubah susunan">Slide ${i + 1}</button>`
     ).join('') + '<button type="button" class="slide-tab slide-tab-add" id="addSlideTabBtn" title="Tambah slide baru">+ Slide</button>';
     slideTabs.querySelectorAll('.slide-tab[data-idx]').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => startSlideDrag(e, btn));
       btn.addEventListener('click', () => {
+        if (Date.now() - slideDragEndedAt < 300) return; // klik selepas seret: abaikan
         saveActiveSlideFromForm();
         activeSlideIndex = Number(btn.dataset.idx);
         renderSlideTabs();
@@ -1271,6 +1276,55 @@
       });
     });
     document.getElementById('addSlideTabBtn').addEventListener('click', addNewSlide);
+  }
+
+  // seret tab slide untuk ubah susunan (pointer events: mouse + skrin sentuh)
+  let slideDragEndedAt = 0;
+  function startSlideDrag(e, btn) {
+    if (e.button !== 0 || !currentDraft || currentDraft.slides.length < 2) return;
+    const sx = e.clientX, sy = e.clientY;
+    let dragging = false;
+    const tabs = () => [...slideTabs.querySelectorAll('.slide-tab[data-idx]')];
+    const onMove = (ev) => {
+      if (!dragging) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        dragging = true;
+        btn.classList.add('dragging');
+        slideTabs.classList.add('is-sorting');
+        try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
+      }
+      ev.preventDefault();
+      const over = tabs().find(t => {
+        if (t === btn) return false;
+        const r = t.getBoundingClientRect();
+        return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top - 4 && ev.clientY <= r.bottom + 4;
+      });
+      if (!over) return;
+      const btnBefore = btn.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING;
+      slideTabs.insertBefore(btn, btnBefore ? over.nextSibling : over);
+    };
+    const onEnd = () => {
+      btn.removeEventListener('pointermove', onMove);
+      btn.removeEventListener('pointerup', onEnd);
+      btn.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      if (!dragging) return;
+      slideDragEndedAt = Date.now();
+      btn.classList.remove('dragging');
+      slideTabs.classList.remove('is-sorting');
+      const order = tabs().map(t => Number(t.dataset.idx));
+      if (order.every((v, i) => v === i)) return renderSlideTabs();
+      saveActiveSlideFromForm();
+      const active = currentDraft.slides[activeSlideIndex];
+      currentDraft.slides = order.map(i => currentDraft.slides[i]);
+      activeSlideIndex = currentDraft.slides.indexOf(active);
+      renderSlideTabs();
+      loadActiveSlideIntoForm();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    btn.addEventListener('pointercancel', onEnd);
   }
 
   function addNewSlide() {
