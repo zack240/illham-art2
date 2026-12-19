@@ -270,7 +270,16 @@
     .chip:hover { border-color: var(--mauve); }
     .chip.is-active { background: var(--ink); border-color: var(--ink); color: var(--white); }
 
-    .tiktok-editor { margin-top: 2rem; border-top: 1px solid var(--light); padding-top: 2rem; }
+    .tiktok-editor { margin: 0; }
+    /* editor draf sebagai popup */
+    .tk-modal { position:fixed; inset:0; z-index:50; background: rgba(44,36,32,.45); display:flex; align-items:flex-start; justify-content:center; padding: 3vh 16px; overflow-y:auto; overscroll-behavior: contain; }
+    .tk-modal-panel { background: var(--cream); width:100%; max-width: 980px; border:1px solid var(--light); box-shadow: 0 20px 60px rgba(44,36,32,.25); padding: 0 1.6rem 1.6rem; container-type: inline-size; margin-bottom: 3vh; }
+    .tk-modal-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:1rem; background: var(--cream); border-bottom:1px solid var(--light); padding: 1rem 0; margin-bottom: 1.2rem; }
+    .tk-modal-head h3 { font-family:'Playfair Display', serif; font-weight:400; font-size:1.3rem; color: var(--ink); margin:0; }
+    .tk-modal-x { background:none; border:1px solid var(--light); color: var(--charcoal); width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1rem; line-height:1; }
+    .tk-modal-x:hover { border-color: var(--mauve); background: var(--white); }
+    body.tk-modal-open { overflow:hidden; }
+    @media (max-width: 760px) { .tk-modal { padding: 0; } .tk-modal-panel { min-height:100%; margin:0; border:none; padding: 0 1rem 1.2rem; } }
     .tiktok-editor-grid { display:grid; grid-template-columns: 220px 1fr; gap: 1.5rem; margin-top: 1.5rem; }
     .word-bank-panel { display:flex; flex-direction:column; gap: 1.2rem; }
     .word-bank-cat h5 { font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color: var(--mid); margin-bottom:.5rem; }
@@ -575,7 +584,10 @@
       </div>
       <div id="tiktokList"></div>
 
-      <div id="tiktokEditor" class="tiktok-editor" style="display:none">
+      <div id="tiktokModal" class="tk-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="tkModalTitle">
+      <div class="tk-modal-panel">
+      <div class="tk-modal-head"><h3 id="tkModalTitle">Edit Draf</h3><button type="button" class="tk-modal-x" id="tkModalClose" aria-label="Tutup">✕</button></div>
+      <div id="tiktokEditor" class="tiktok-editor">
         <div class="field">
           <label for="draftTitle">Tajuk Draf (untuk rujukan dalaman sahaja)</label>
           <input type="text" id="draftTitle" placeholder="cth: Proses melukis potret kucing"/>
@@ -668,6 +680,8 @@
           <button type="button" class="btn-outline btn-small" id="deleteDraftBtn" style="border-color:var(--error);color:var(--error);margin-left:auto">Padam Draf</button>
         </div>
       </div>
+      </div>
+      </div>
     </section>
 
     <section id="section-tetapan" class="section" style="display:none">
@@ -728,6 +742,8 @@
   const galleryItemsList = document.getElementById('galleryItemsList');
   const tiktokList = document.getElementById('tiktokList');
   const tiktokEditor = document.getElementById('tiktokEditor');
+  const tiktokModal = document.getElementById('tiktokModal');
+  document.body.appendChild(tiktokModal); // keluar dari .section (container-type kunci position:fixed dalam section)
   const newDraftBtn = document.getElementById('newDraftBtn');
   const draftTitle = document.getElementById('draftTitle');
   const draftStatus = document.getElementById('draftStatus');
@@ -1214,11 +1230,33 @@
     draftDate.value = currentDraft.scheduled_date || '';
     draftCaption.value = currentDraft.caption || '';
     draftHashtags.value = currentDraft.hashtags || '';
-    tiktokEditor.style.display = 'block';
-    tiktokEditor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('tkModalTitle').textContent = currentDraft.id ? 'Edit Draf' : 'Draf Baru';
+    tiktokModal.style.display = 'flex';
+    tiktokModal.scrollTop = 0;
+    document.body.classList.add('tk-modal-open');
     renderSlideTabs();
     loadActiveSlideIntoForm();
+    draftSnapshot = draftState();
   }
+
+  // keadaan borang untuk kesan perubahan belum simpan
+  let draftSnapshot = '';
+  function draftState() {
+    if (!currentDraft) return '';
+    saveActiveSlideFromForm();
+    return JSON.stringify([draftTitle.value, draftStatus.value, draftDate.value, draftCaption.value, draftHashtags.value, currentDraft.slides]);
+  }
+
+  function closeDraftEditor(force) {
+    if (tiktokModal.style.display === 'none') return;
+    if (!force && currentDraft && draftState() !== draftSnapshot && !confirm('Ada perubahan belum disimpan. Tutup juga?')) return;
+    tiktokModal.style.display = 'none';
+    document.body.classList.remove('tk-modal-open');
+    currentDraft = null;
+  }
+  document.getElementById('tkModalClose').addEventListener('click', () => closeDraftEditor());
+  tiktokModal.addEventListener('mousedown', (e) => { if (e.target === tiktokModal) closeDraftEditor(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tiktokModal.style.display !== 'none') closeDraftEditor(); });
 
   function renderSlideTabs() {
     slideTabs.innerHTML = currentDraft.slides.map((s, i) =>
@@ -1659,10 +1697,7 @@
 
   newDraftBtn.addEventListener('click', () => openDraftEditor(blankDraft()));
 
-  cancelEditBtn.addEventListener('click', () => {
-    tiktokEditor.style.display = 'none';
-    currentDraft = null;
-  });
+  cancelEditBtn.addEventListener('click', () => closeDraftEditor());
 
   copyCaptionBtn.addEventListener('click', async () => {
     const text = [draftCaption.value.trim(), draftHashtags.value.trim()].filter(Boolean).join('\n\n');
@@ -1698,8 +1733,7 @@
       alert('Gagal simpan: ' + error.message);
       return;
     }
-    tiktokEditor.style.display = 'none';
-    currentDraft = null;
+    closeDraftEditor(true);
     await loadTiktokDrafts();
   }
 
@@ -1708,8 +1742,7 @@
 
   deleteDraftBtn.addEventListener('click', async () => {
     if (!currentDraft.id) {
-      tiktokEditor.style.display = 'none';
-      currentDraft = null;
+      closeDraftEditor(true);
       return;
     }
     if (!confirm(`Padam draf "${currentDraft.title}"? Tindakan ini tidak boleh dibatalkan.`)) return;
@@ -1720,8 +1753,7 @@
     }
     const imagePaths = currentDraft.slides.map(s => s.image).filter(Boolean);
     if (imagePaths.length) supabase.storage.from('tiktok-slide-images').remove(imagePaths).catch(() => {});
-    tiktokEditor.style.display = 'none';
-    currentDraft = null;
+    closeDraftEditor(true);
     await loadTiktokDrafts();
   });
 
