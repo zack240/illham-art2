@@ -297,7 +297,8 @@
     .slide-tab.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
     .slide-tab[data-idx] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
     .slide-tabs.is-sorting, .slide-tabs.is-sorting .slide-tab { cursor: grabbing; }
-    .slide-tab.dragging { opacity: .75; border-color: var(--mauve); box-shadow: 0 6px 16px rgba(44,36,32,.18); transform: translateY(-2px); }
+    .slide-tab.dragging { position: relative; z-index: 5; opacity: .92; border-color: var(--mauve); box-shadow: 0 10px 24px rgba(44,36,32,.22); }
+    .slide-tab[data-idx] { will-change: transform; }
     .slide-tab-add { border-style:dashed; color: var(--charcoal); }
     .slide-tab-add:hover { border-color: var(--mauve); background: var(--light); }
     .slide-canvas-wrap { max-width: 260px; margin: 0 auto 1.2rem; }
@@ -1280,17 +1281,45 @@
 
   // seret tab slide untuk ubah susunan (pointer events: mouse + skrin sentuh)
   let slideDragEndedAt = 0;
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // FLIP: rekod kedudukan, ubah DOM, kemudian luncurkan dari kedudukan lama ke baru
+  function flipTabs(els, mutate) {
+    const before = new Map(els.map(el => [el, el.getBoundingClientRect()]));
+    mutate();
+    if (reduceMotion()) return;
+    els.forEach(el => { el.style.transition = 'none'; el.style.transform = ''; }); // buang animasi separuh jalan sebelum ukur
+    els.forEach(el => {
+      const o = before.get(el), n = el.getBoundingClientRect();
+      const dx = o.left - n.left, dy = o.top - n.top;
+      if (!dx && !dy) return;
+      el.style.transition = 'none';
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+      el.getBoundingClientRect(); // paksa reflow
+      el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
+      el.style.transform = '';
+    });
+  }
+
   function startSlideDrag(e, btn) {
     if (e.button !== 0 || !currentDraft || currentDraft.slides.length < 2) return;
     const sx = e.clientX, sy = e.clientY;
+    const r0 = btn.getBoundingClientRect();
+    const grabX = sx - r0.left, grabY = sy - r0.top; // titik pegang dalam tab
     let dragging = false;
     const tabs = () => [...slideTabs.querySelectorAll('.slide-tab[data-idx]')];
+    // tab diseret ikut pointer: kira jarak dari kedudukan asal dia dalam DOM
+    const follow = (x, y) => {
+      btn.style.transform = '';
+      const r = btn.getBoundingClientRect();
+      btn.style.transform = `translate(${x - grabX - r.left}px, ${y - grabY - r.top}px) scale(1.06)`;
+    };
     const onMove = (ev) => {
       if (!dragging) {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
         dragging = true;
         btn.classList.add('dragging');
         slideTabs.classList.add('is-sorting');
+        btn.style.transition = 'none';
         try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
       }
       ev.preventDefault();
@@ -1299,28 +1328,37 @@
         const r = t.getBoundingClientRect();
         return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top - 4 && ev.clientY <= r.bottom + 4;
       });
-      if (!over) return;
-      const btnBefore = btn.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING;
-      slideTabs.insertBefore(btn, btnBefore ? over.nextSibling : over);
+      if (over) {
+        const btnBefore = btn.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING;
+        const others = tabs().filter(t => t !== btn);
+        flipTabs(others, () => slideTabs.insertBefore(btn, btnBefore ? over.nextSibling : over));
+      }
+      follow(ev.clientX, ev.clientY);
     };
     const onEnd = () => {
-      btn.removeEventListener('pointermove', onMove);
-      btn.removeEventListener('pointerup', onEnd);
       btn.removeEventListener('pointercancel', onEnd);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       if (!dragging) return;
       slideDragEndedAt = Date.now();
-      btn.classList.remove('dragging');
       slideTabs.classList.remove('is-sorting');
+      // luncur masuk ke tempat baru
+      btn.style.transition = reduceMotion() ? 'none' : 'transform .22s cubic-bezier(.2,.8,.2,1)';
+      btn.style.transform = '';
+      const done = () => { btn.classList.remove('dragging'); btn.style.transition = ''; };
+      if (reduceMotion()) done(); else setTimeout(done, 230);
       const order = tabs().map(t => Number(t.dataset.idx));
-      if (order.every((v, i) => v === i)) return renderSlideTabs();
+      if (order.every((v, i) => v === i)) return;
       saveActiveSlideFromForm();
       const active = currentDraft.slides[activeSlideIndex];
       currentDraft.slides = order.map(i => currentDraft.slides[i]);
       activeSlideIndex = currentDraft.slides.indexOf(active);
-      renderSlideTabs();
-      loadActiveSlideIntoForm();
+      // kemas kini tab sedia ada (tanpa render semula, supaya animasi tak terputus)
+      tabs().forEach((t, i) => {
+        t.dataset.idx = String(i);
+        t.textContent = `Slide ${i + 1}`;
+        t.classList.toggle('active', i === activeSlideIndex);
+      });
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
