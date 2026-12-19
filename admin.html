@@ -295,7 +295,7 @@
       border:1px solid var(--light); border-radius:6px; padding:.4rem .8rem; cursor:pointer;
     }
     .slide-tab.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
-    .slide-tab[data-idx] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .slide-tab[data-idx] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     .slide-tabs.is-sorting, .slide-tabs.is-sorting .slide-tab { cursor: grabbing; }
     .slide-tab.dragging { position: relative; z-index: 5; opacity: .92; border-color: var(--mauve); box-shadow: 0 10px 24px rgba(44,36,32,.22); }
     .slide-tab[data-idx] { will-change: transform; }
