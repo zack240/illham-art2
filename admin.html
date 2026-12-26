@@ -80,9 +80,9 @@
     }
     .side-head { padding:2px 4px 6px; overflow:hidden; white-space:nowrap; }
     .brand { display:flex; align-items:center; gap:10px; font-family:'Playfair Display', serif; font-weight:600; font-size:1.15rem; }
-    .brand-mark { width:34px; height:34px; flex:none; border-radius:8px; background: var(--ink); display:none; place-items:center; isolation:isolate; overflow:hidden; }
+    .brand-mark { width:34px; height:34px; flex:none; border-radius:8px; background: var(--ink); display:grid; place-items:center; isolation:isolate; overflow:hidden; }
     /* nisbah ini memotong tagline "Portrait | Bookmark", terlalu kecil untuk dibaca di sini */
-    .brand-logo { height:38px; width:auto; aspect-ratio:2780/760; object-fit:cover; object-position:top; }
+    .brand-logo { height:32px; flex:none; width:auto; aspect-ratio:2780/760; object-fit:cover; object-position:top; }
     .brand-mark img { width:28px; height:28px; object-fit:contain; filter:invert(1); mix-blend-mode:screen; }
     .side-toggle {
       position:absolute; top:20px; right:-13px; width:26px; height:26px; border-radius:50%; padding:0; cursor:pointer;
@@ -111,13 +111,13 @@
       .collapsed .nl { display:none; }
       .collapsed .navlink, .collapsed .nav-btn { justify-content:center; padding:10px 0; }
       .collapsed .side-head .brand { justify-content:center; }
-      .collapsed .brand-mark { display:grid; }
     }
     /* telefon: bar atas + laci sisi */
     @media (max-width: 760px) {
       .shell, .shell.collapsed { display:block; --side-w:16.25rem; }
       .mtop { display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:15; background: var(--white); border-bottom:1px solid var(--light); padding:10px 16px; }
-      .mtop-title { margin-left:auto; font-weight:600; color:#75695F; font-size:.88rem; }
+      .mtop .brand-logo { height:28px; }
+      .mtop-title { margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:#75695F; font-size:.88rem; }
       .side { position:fixed; left:0; top:0; width: var(--side-w); transform: translateX(-105%); visibility:hidden; transition: transform .22s ease, visibility .22s; }
       .shell.drawer .side { transform:none; visibility:visible; box-shadow:0 10px 40px rgba(44,36,32,.25); }
       .shell.drawer .side-backdrop { display:block; position:fixed; inset:0; background: rgba(44,36,32,.35); z-index:19; }
@@ -504,13 +504,13 @@
 <div class="shell" id="shell">
   <div class="mtop">
     <button class="icon-btn" id="sideOpen" aria-label="Buka menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
-    <div class="brand"><img class="brand-logo nl" src="illham-logo.png?v=2" alt="illham"/></div>
+    <div class="brand"><span class="brand-mark"><img src="favicon.png?v=3" alt=""/></span><img class="brand-logo nl" src="illham-logo.png?v=2" alt="illham"/></div>
     <span class="mtop-title" id="mtopTitle">Ringkasan</span>
   </div>
   <div class="side-backdrop" id="sideBackdrop"></div>
   <aside class="side" id="side" aria-label="Navigasi">
     <button class="side-toggle" id="sideToggle" aria-label="Kecilkan / besarkan menu" title="Kecilkan / besarkan"><svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></button>
-    <div class="side-head"><div class="brand"><img class="brand-logo nl" src="illham-logo.png?v=2" alt="illham"/><span class="brand-mark"><img src="favicon.png?v=3" alt=""/></span></div></div>
+    <div class="side-head"><div class="brand"><span class="brand-mark"><img src="favicon.png?v=3" alt=""/></span><img class="brand-logo nl" src="illham-logo.png?v=2" alt="illham"/></div></div>
     <nav class="navbar">
       <button class="navlink active" data-section="ringkasan" title="Ringkasan"><svg class="ico" aria-hidden="true"><use href="#i-dash"/></svg><span class="nl">Ringkasan</span></button>
       <button class="navlink" data-section="tempahan" title="Semua Tempahan"><svg class="ico" aria-hidden="true"><use href="#i-rekod"/></svg><span class="nl">Semua Tempahan</span></button>
