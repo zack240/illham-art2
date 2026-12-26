@@ -325,10 +325,18 @@
 
     .tiktok-editor { margin: 0; }
     /* editor draf sebagai popup */
-    .tk-modal { position:fixed; inset:0; z-index:50; background: rgba(44,36,32,.45); display:flex; align-items:flex-start; justify-content:center; padding: 3vh 16px; overflow-y:auto; overscroll-behavior: contain; }
-    .tk-modal-panel { background: var(--cream); width:100%; max-width: 980px; border:1px solid var(--light); box-shadow: 0 20px 60px rgba(44,36,32,.25); padding: 0 1.6rem 1.6rem; container-type: inline-size; margin-bottom: 3vh; }
-    .tk-modal-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:1rem; background: var(--cream); border-bottom:1px solid var(--light); padding: 1rem 0; margin-bottom: 1.2rem; }
-    .tk-modal-head h3 { font-family:'Playfair Display', serif; font-weight:400; font-size:1.3rem; color: var(--ink); margin:0; }
+    .tk-modal { position:fixed; inset:0; z-index:50; background: rgba(44,36,32,.45); display:flex; align-items:flex-start; justify-content:center; padding: 0 16px; overflow-y:auto; overscroll-behavior: contain; }
+    .tk-modal-panel { background: var(--cream); width:100%; max-width: 980px; border:1px solid var(--light); box-shadow: 0 20px 60px rgba(44,36,32,.25); padding: 0 1.6rem 1.6rem; container-type: inline-size; margin: 3vh 0; } /* margin di sini, bukan padding di .tk-modal: elak kandungan bocor di atas bar sticky */
+    .tk-modal-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:.6rem; background: var(--cream); border-bottom:1px solid var(--light); padding: .8rem 0; margin-bottom: 1.2rem; }
+    .tk-modal-head h3 { font-family:'Playfair Display', serif; font-weight:400; font-size:1.3rem; color: var(--ink); margin:0 auto 0 0; white-space:nowrap; }
+    .tk-modal-head .btn { flex:none; min-height:36px; }
+    #saveDraftBtn { min-width:8.6rem; }
+    #deleteDraftBtn { display:flex; align-items:center; gap:.4rem; border-color:transparent; background:none; color: var(--error); }
+    #deleteDraftBtn:hover { background:#FBEAE7; }
+    #deleteDraftBtn .ico { width:1rem; height:1rem; }
+    .tk-modal-x { flex:none; }
+    @container (max-width: 520px) { #deleteDraftBtn { padding:0; width:36px; justify-content:center; } #deleteDraftBtn .lbl { display:none; } }
+    @container (max-width: 340px) { .tk-modal-head { gap:.35rem; } .tk-modal-head h3 { font-size:1.1rem; } #saveDraftBtn { min-width:0; padding:.55rem .7rem; letter-spacing:.1em; } }
     .tk-modal-x { background:none; border:1px solid var(--light); color: var(--charcoal); width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1rem; line-height:1; }
     .tk-modal-x:hover { border-color: var(--mauve); background: var(--white); }
     body.tk-modal-open { overflow:hidden; }
@@ -517,6 +525,7 @@
   <symbol id="i-quote" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
   <symbol id="i-art" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
   <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 9v6l4.5-3-4.5-3z"/></symbol>
 </svg>
 <div class="shell" id="shell">
@@ -663,7 +672,7 @@
 
       <div id="tiktokModal" class="tk-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="tkModalTitle">
       <div class="tk-modal-panel">
-      <div class="tk-modal-head"><h3 id="tkModalTitle">Edit Draf</h3><button type="button" class="tk-modal-x" id="tkModalClose" aria-label="Tutup">✕</button></div>
+      <div class="tk-modal-head"><h3 id="tkModalTitle">Edit Draf</h3><button type="button" class="btn btn-outline btn-small" id="deleteDraftBtn" title="Padam Draf" aria-label="Padam Draf"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span class="lbl">Padam Draf</span></button><button type="button" class="btn btn-small" id="saveDraftBtn">Simpan Draf</button><button type="button" class="tk-modal-x" id="tkModalClose" aria-label="Tutup">✕</button></div>
       <div id="tiktokEditor" class="tiktok-editor">
         <details class="draft-info" id="draftInfo">
           <summary title="Tajuk, status, tarikh, caption dan hashtag"><span class="draft-info-title" id="draftInfoTitle"></span><span class="draft-info-meta" id="draftInfoMeta"></span><svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
@@ -699,7 +708,6 @@
         <div class="row-actions" style="margin-bottom:1.5rem">
           <button type="button" class="btn-outline btn-small" id="copyCaptionBtn">Salin Caption + Hashtag</button>
           <button type="button" class="btn-outline btn-small" id="removeSlideBtnTop" style="margin-left:auto">Padam Slide Ini</button>
-          <button type="button" class="btn btn-small" id="saveDraftBtnTop">Simpan Draf</button>
         </div>
 
         <div class="tiktok-editor-grid">
@@ -758,12 +766,6 @@
             </div>
             <p class="hint">Pilih folder "Downloads", atau sub-folder di dalam Desktop (cth: Desktop &gt; Draf TikTok) — Chrome sekat folder Desktop/Documents utama secara terus atas sebab keselamatan.</p>
           </div>
-        </div>
-
-        <div class="row-actions" style="margin-top:1.8rem">
-          <button type="button" class="btn" id="saveDraftBtn">Simpan Draf</button>
-          <button type="button" class="btn-outline" id="cancelEditBtn">Batal</button>
-          <button type="button" class="btn-outline btn-small" id="deleteDraftBtn" style="border-color:var(--error);color:var(--error);margin-left:auto">Padam Draf</button>
         </div>
       </div>
       </div>
@@ -917,7 +919,6 @@
   const draftCaption = document.getElementById('draftCaption');
   const draftHashtags = document.getElementById('draftHashtags');
   const copyCaptionBtn = document.getElementById('copyCaptionBtn');
-  const saveDraftBtnTop = document.getElementById('saveDraftBtnTop');
   const removeSlideBtnTop = document.getElementById('removeSlideBtnTop');
   const wordBankPanel = document.getElementById('wordBankPanel');
   const slideTabs = document.getElementById('slideTabs');
@@ -940,7 +941,6 @@
   const downloadSlideBtn = document.getElementById('downloadSlideBtn');
   const downloadAllBtn = document.getElementById('downloadAllBtn');
   const saveDraftBtn = document.getElementById('saveDraftBtn');
-  const cancelEditBtn = document.getElementById('cancelEditBtn');
   const deleteDraftBtn = document.getElementById('deleteDraftBtn');
 
   const GALLERY_CATEGORY_LABELS = { bookmark: 'Penanda Buku', portrait: 'Potret', gift_set: 'Set Hadiah' };
@@ -1417,6 +1417,7 @@
     draftDate.value = currentDraft.scheduled_date || '';
     draftCaption.value = currentDraft.caption || '';
     draftHashtags.value = currentDraft.hashtags || '';
+    deleteDraftBtn.style.display = currentDraft.id ? '' : 'none'; // draf baru belum wujud, tiada apa untuk dipadam
     draftInfo.open = !currentDraft.id; // draf baru: buka terus untuk isi tajuk
     renderDraftInfo();
     document.getElementById('tkModalTitle').textContent = currentDraft.id ? 'Edit Draf' : 'Draf Baru';
@@ -2008,8 +2009,6 @@
 
   newDraftBtn.addEventListener('click', () => openDraftEditor(blankDraft()));
 
-  cancelEditBtn.addEventListener('click', () => closeDraftEditor());
-
   copyCaptionBtn.addEventListener('click', async () => {
     const text = [draftCaption.value.trim(), draftHashtags.value.trim()].filter(Boolean).join('\n\n');
     try {
@@ -2032,7 +2031,7 @@
       hashtags: draftHashtags.value.trim() || null,
       slides: currentDraft.slides,
     };
-    [saveDraftBtn, saveDraftBtnTop].forEach(b => { b.disabled = true; b.textContent = 'Menyimpan...'; });
+    saveDraftBtn.disabled = true; saveDraftBtn.textContent = 'Menyimpan...';
     let error;
     if (currentDraft.id) {
       ({ error } = await supabase.from('tiktok_drafts').update(payload).eq('id', currentDraft.id));
@@ -2040,7 +2039,7 @@
       payload.display_order = tiktokDrafts.length;
       ({ error } = await supabase.from('tiktok_drafts').insert(payload));
     }
-    [saveDraftBtn, saveDraftBtnTop].forEach(b => { b.disabled = false; b.textContent = 'Simpan Draf'; });
+    saveDraftBtn.disabled = false; saveDraftBtn.textContent = 'Simpan Draf';
     if (error) {
       alert('Gagal simpan: ' + error.message);
       return;
@@ -2050,7 +2049,6 @@
   }
 
   saveDraftBtn.addEventListener('click', saveDraft);
-  saveDraftBtnTop.addEventListener('click', saveDraft);
 
   deleteDraftBtn.addEventListener('click', async () => {
     if (!currentDraft.id) {
