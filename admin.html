@@ -262,25 +262,6 @@
     .wa-send .btn { background:#1B7F43; white-space:nowrap; }
     .wa-send .btn:hover:not(:disabled) { background:#156536; }
 
-    /* ABOUT ILLHAM */
-    .about-hero { background: var(--ink); color: var(--white); padding: 2.2rem 2rem; margin-bottom:1.2rem; }
-    .about-hero h2 { font-family:'Playfair Display', serif; font-weight:400; font-style:italic; font-size:1.9rem; line-height:1.25; margin-bottom:.9rem; text-wrap:balance; }
-    .about-hero p { font-size:.9rem; line-height:1.7; max-width:60ch; color: var(--blush); }
-    .about-hero .row-actions { margin-top:1.3rem; flex-wrap:wrap; }
-    .about-hero button { background:none; border:1px solid var(--mid); color: var(--white); }
-    .about-hero button:hover:not(:disabled) { background: var(--charcoal); }
-    .about-hero .row-status, .about-hero .row-status.ok { color: var(--blush); }
-    .about-letters { display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); list-style:none; background: var(--white); border:1px solid var(--light); margin-bottom:1.2rem; }
-    .about-letters li { padding:1.1rem .5rem; text-align:center; font-size:.8rem; color: var(--charcoal); }
-    .about-letters b { display:block; font-family:'Playfair Display', serif; font-weight:400; font-size:1.9rem; color: var(--ink); line-height:1.2; }
-    .about-card ul { padding-left:1.1rem; }
-    .about-card li, .about-card p { font-size:.86rem; line-height:1.65; color: var(--charcoal); }
-    .about-card li + li, .about-card p + p, .about-card ul + p, .about-card p + ul { margin-top:.5rem; }
-    .about-card li b, .about-card p b { color: var(--ink); font-weight:600; }
-    .about-card.todo { background:#F8EFD9; border-color:#E8D7A8; }
-    .about-card.todo li, .about-card.todo p { color:#5F470F; }
-    @container (max-width: 620px) { .about-letters { grid-template-columns: repeat(3, minmax(0,1fr)); } .about-hero { padding:1.6rem 1.3rem; } .about-hero h2 { font-size:1.5rem; } }
-
     /* amaran log keluar auto */
     .idle-warn { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; width:min(440px, calc(100% - 32px)); background: var(--ink); color: var(--white); padding:1rem 1.2rem; border-radius:10px; box-shadow:0 12px 40px rgba(44,36,32,.35); display:flex; align-items:center; gap:1rem; font-size:.84rem; line-height:1.45; }
     .idle-warn[hidden] { display:none; }
@@ -490,7 +471,6 @@
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
   <symbol id="i-quote" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
   <symbol id="i-art" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
-  <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 9v6l4.5-3-4.5-3z"/></symbol>
 </svg>
 <div class="shell" id="shell">
@@ -512,7 +492,6 @@
       <button class="navlink" data-section="karya" title="Karya"><svg class="ico" aria-hidden="true"><use href="#i-art"/></svg><span class="nl">Karya</span></button>
       <button class="navlink" data-section="tiktok" title="Draf TikTok"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg><span class="nl">Draf TikTok</span></button>
       <span class="nav-gap"></span>
-      <button class="navlink" data-section="about" title="About illham"><svg class="ico" aria-hidden="true"><use href="#i-about"/></svg><span class="nl">About illham</span></button>
       <button class="navlink" data-section="tetapan" title="Tetapan"><svg class="ico" aria-hidden="true"><use href="#i-set"/></svg><span class="nl">Tetapan</span></button>
     </nav>
     <div class="side-foot">
@@ -733,84 +712,6 @@
       </div>
       </div>
       </div>
-    </section>
-
-    <section id="section-about" class="section" style="display:none">
-      <div class="about-hero">
-        <h2 id="aboutSlogan">Indah di mata, terkesan di jiwa.</h2>
-        <p id="aboutStory">Inspirasi yang menjadi Lukisan, Lakaran yang membawa Harmoni, seni Artistik yang hidup sebagai Memori.</p>
-        <div class="row-actions">
-          <button type="button" class="btn btn-small" data-about-copy="aboutSlogan">Salin Slogan</button>
-          <button type="button" class="btn btn-small" data-about-copy="aboutStory">Salin Brand Story</button>
-          <span class="row-status" id="aboutStatus" role="status"></span>
-        </div>
-      </div>
-      <ul class="about-letters" aria-label="Maksud ILLHAM">
-        <li><b>I</b>Inspirasi</li><li><b>L</b>Lukisan</li><li><b>L</b>Lakaran</li><li><b>H</b>Harmoni</li><li><b>A</b>Artistik</li><li><b>M</b>Memori</li>
-      </ul>
-      <div class="settings-grid">
-        <div class="settings-card about-card">
-          <h2>Bila Lost Track</h2>
-          <ul>
-            <li><b>Objektif:</b> dapatkan orang DM minta dilukis. Percuma atau berbayar, asalkan dapat melukis.</li>
-            <li><b>Sasaran:</b> 7 lukisan tempahan sebulan.</li>
-            <li><b>Saluran:</b> TikTok dan Threads, organik sahaja.</li>
-            <li><b>Kempen pilihan:</b> 1 DM = 1 Lukisan Percuma. Orang DM "LUKIS", pilih satu, lukis, kemudian post hasilnya.</li>
-          </ul>
-        </div>
-        <div class="settings-card about-card">
-          <h2>Apa Yang illham Jual</h2>
-          <p><b>Bukan bookmark.</b> illham jual rasa, kenangan, seni dan hadiah bermakna. Bookmark hanyalah medium.</p>
-          <p>Jangan bersaing sebagai bookmark murah. Ini art piece dalam bentuk bookmark.</p>
-          <p><b>Harmoni:</b> keseimbangan antara seni, emosi dan makna yang menjadikan setiap karya illham terasa hidup.</p>
-        </div>
-        <div class="settings-card about-card">
-          <h2>Target Market</h2>
-          <ul>
-            <li><b>Peminat buku:</b> suka buku fizikal dan aesthetic.</li>
-            <li><b>Pencari hadiah:</b> birthday, anniversary, graduation, penghargaan.</li>
-            <li><b>Peminat seni:</b> suka ilustrasi, handmade dan barang unik.</li>
-            <li><b>Orang sentimental:</b> suka simpan kenangan dan journaling.</li>
-            <li><b>Niche tambahan:</b> Once (peminat TWICE) yang suka buku.</li>
-          </ul>
-        </div>
-        <div class="settings-card about-card">
-          <h2>Produk</h2>
-          <ul>
-            <li><b>Penanda Buku Potret:</b> RM 25, anggaran 15.5 cm x 4 cm.</li>
-            <li><b>Set Potret Empat Wajah:</b> RM 65.</li>
-            <li><b>Potret Tempahan Khas:</b> RM 180.</li>
-          </ul>
-          <p>Dilukis sendiri dengan pensel, tiada cetakan, kemudian dilaminate.</p>
-          <p><b>Idea masa depan:</b> art card, postcard, mini frame, sticker pack, art print.</p>
-        </div>
-        <div class="settings-card about-card">
-          <h2>Rasa Jenama</h2>
-          <p>Lembut, tenang, sentimental, artistik, bermakna, premium, minimalis.</p>
-          <p><b>Packaging:</b> kraft, cream dan beige. Rasa macam buka hadiah kecil.</p>
-          <p><b>Selit sekali:</b> business card, sticker, kad terima kasih, cara jaga bookmark, seal.</p>
-        </div>
-        <div class="settings-card about-card">
-          <h2>Cara Buat Content</h2>
-          <ul>
-            <li><b>Suara:</b> guna "aku", pendek dan santai. Tak hard-sell.</li>
-            <li><b>Jujur:</b> jangan reka customer, review atau nombor.</li>
-            <li><b>Formula HMOUA:</b> Hook, Moment, Offer, USP, Action.</li>
-            <li><b>Threads November:</b> soalan jujur paling menjadi. Post jualan dan tips teknik paling lemah.</li>
-            <li><b>Tulis untuk orang baru:</b> 97% penonton bukan follower.</li>
-          </ul>
-        </div>
-        <div class="settings-card about-card todo wide">
-          <h2>Belum Diputuskan</h2>
-          <ul>
-            <li><b>Kenapa aku mula buat illham?</b> Cerita peribadi ini belum ditulis.</li>
-            <li><b>Bayaran:</b> penuh dulu, atau deposit?</li>
-            <li><b>Postage:</b> percuma dalam Malaysia, atau dicaj?</li>
-            <li><b>Kempen 1 DM = 1 Lukisan:</b> bila nak mula?</li>
-          </ul>
-        </div>
-      </div>
-      <p class="set-hint">Dirumuskan pada 27 Disember 2026 daripada brainstorm Jun dan Julai 2026, website, dan analitik Threads November.</p>
     </section>
 
     <section id="section-tetapan" class="section" style="display:none">
@@ -2986,14 +2887,6 @@
     tplChanged();
     setStatus('tplStatus', 'Ayat asal dimasukkan. Tekan Simpan Templat untuk kekalkan.');
   });
-
-  // ---------- About illham ----------
-  document.querySelectorAll('[data-about-copy]').forEach(btn => btn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(document.getElementById(btn.dataset.aboutCopy).textContent);
-      setStatus('aboutStatus', 'Disalin.', true);
-    } catch { setStatus('aboutStatus', 'Gagal salin. Cuba lagi.', false); }
-  }));
 
   renderBackupNote();
   checkSession();
