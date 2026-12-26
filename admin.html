@@ -375,13 +375,13 @@
     /* sebelum | semasa | seterusnya; skrin sempit: slide jiran terpotong di tepi */
     .slide-strip { display:flex; align-items:center; justify-content:center; gap:1rem; overflow:hidden; margin-bottom:1.2rem; }
     .slide-canvas-wrap { flex:none; width:min(260px, 64%); }
-    .slide-side { appearance:none; flex:none; width:min(190px, 50%); padding:0; border:1px solid var(--mid); border-radius:4px; overflow:hidden; background:none; cursor:pointer; opacity:.5; transition:opacity .2s; }
+    .slide-side { appearance:none; flex:none; width:min(190px, 50%); padding:0; border:1px solid var(--mid); border-radius:16px; overflow:hidden; background:none; cursor:pointer; opacity:.5; transition:opacity .2s; }
     .slide-side canvas { width:100%; height:auto; display:block; background: var(--light); filter:blur(1.5px); transition:filter .2s; }
     .slide-side:hover, .slide-side:focus-visible { opacity:.85; }
     .slide-side:hover canvas, .slide-side:focus-visible canvas { filter:none; }
     .slide-side:focus-visible { outline:2px solid var(--charcoal); outline-offset:-2px; }
     .slide-side:disabled { visibility:hidden; }
-    .slide-canvas-wrap canvas { width:100%; height:auto; display:block; border:1px solid var(--light); border-radius:4px; background: var(--light); }
+    .slide-canvas-wrap canvas { width:100%; height:auto; display:block; border:1px solid var(--light); border-radius:22px; background: var(--light); }
     .slide-workspace .hint { font-size:.74rem; color: var(--mid); font-weight:300; margin-top:.6rem; }
     .file-drop {
       display:block; border:1px dashed var(--mid); padding:1.1rem 1rem; text-align:center;
