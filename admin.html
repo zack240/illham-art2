@@ -364,7 +364,15 @@
     .slide-tab[data-idx] { will-change: transform; }
     .slide-tab-add { border-style:dashed; color: var(--charcoal); }
     .slide-tab-add:hover { border-color: var(--mauve); background: var(--light); }
-    .slide-canvas-wrap { max-width: 260px; margin: 0 auto 1.2rem; }
+    /* sebelum | semasa | seterusnya; skrin sempit: slide jiran terpotong di tepi */
+    .slide-strip { display:flex; align-items:center; justify-content:center; gap:1rem; overflow:hidden; margin-bottom:1.2rem; }
+    .slide-canvas-wrap { flex:none; width:min(260px, 64%); }
+    .slide-side { appearance:none; flex:none; width:min(190px, 50%); padding:0; border:1px solid var(--mid); border-radius:4px; overflow:hidden; background:none; cursor:pointer; opacity:.5; transition:opacity .2s; }
+    .slide-side canvas { width:100%; height:auto; display:block; background: var(--light); filter:blur(1.5px); transition:filter .2s; }
+    .slide-side:hover, .slide-side:focus-visible { opacity:.85; }
+    .slide-side:hover canvas, .slide-side:focus-visible canvas { filter:none; }
+    .slide-side:focus-visible { outline:2px solid var(--charcoal); outline-offset:-2px; }
+    .slide-side:disabled { visibility:hidden; }
     .slide-canvas-wrap canvas { width:100%; height:auto; display:block; border:1px solid var(--light); border-radius:4px; background: var(--light); }
     .slide-workspace .hint { font-size:.74rem; color: var(--mid); font-weight:300; margin-top:.6rem; }
     .file-drop {
@@ -698,8 +706,12 @@
           <div class="word-bank-panel" id="wordBankPanel"></div>
           <div class="slide-workspace">
             <div class="slide-tabs" id="slideTabs"></div>
-            <div class="slide-canvas-wrap">
-              <canvas id="slideCanvas" width="720" height="1280"></canvas>
+            <div class="slide-strip">
+              <button type="button" class="slide-side" id="slidePrevBtn" disabled><canvas width="720" height="1280"></canvas></button>
+              <div class="slide-canvas-wrap">
+                <canvas id="slideCanvas" width="720" height="1280"></canvas>
+              </div>
+              <button type="button" class="slide-side" id="slideNextBtn" disabled><canvas width="720" height="1280"></canvas></button>
             </div>
             <div class="field">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
@@ -1452,10 +1464,7 @@
       btn.addEventListener('pointerdown', (e) => startSlideDrag(e, btn));
       btn.addEventListener('click', () => {
         if (Date.now() - slideDragEndedAt < 300) return; // klik selepas seret: abaikan
-        saveActiveSlideFromForm();
-        activeSlideIndex = Number(btn.dataset.idx);
-        renderSlideTabs();
-        loadActiveSlideIntoForm();
+        goToSlide(Number(btn.dataset.idx));
       });
     });
     document.getElementById('addSlideTabBtn').addEventListener('click', addNewSlide);
@@ -1541,10 +1550,34 @@
         t.textContent = `Slide ${i + 1}`;
         t.classList.toggle('active', i === activeSlideIndex);
       });
+      drawSlideSides();
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
     btn.addEventListener('pointercancel', onEnd);
+  }
+
+  function goToSlide(index) {
+    if (!currentDraft?.slides[index]) return;
+    saveActiveSlideFromForm();
+    activeSlideIndex = index;
+    renderSlideTabs();
+    loadActiveSlideIntoForm();
+  }
+
+  // pratonton pudar slide sebelum dan seterusnya, untuk nampak jalan cerita
+  const slideSides = [[document.getElementById('slidePrevBtn'), -1], [document.getElementById('slideNextBtn'), 1]];
+  slideSides.forEach(([btn, step]) => btn.addEventListener('click', () => goToSlide(activeSlideIndex + step)));
+  function drawSlideSides() {
+    slideSides.forEach(([btn, step]) => {
+      const slide = currentDraft.slides[activeSlideIndex + step];
+      btn.disabled = !slide;
+      if (!slide) return;
+      btn.title = `Buka Slide ${activeSlideIndex + step + 1}`;
+      btn.setAttribute('aria-label', btn.title);
+      // salinan: drawSlideCanvas laraskan offset gambar, jangan ubah draf (elak amaran "belum disimpan" palsu)
+      drawSlideCanvas({ ...slide }, btn.firstElementChild);
+    });
   }
 
   function addNewSlide() {
@@ -1567,6 +1600,7 @@
     slideBgPicker.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c.dataset.bg === (slide.bg || 'white')));
     refreshSlideImageUI(slide);
     drawSlideCanvas(slide);
+    drawSlideSides();
   }
 
   function refreshSlideImageUI(slide) {
@@ -1636,6 +1670,8 @@
     slide.imageScale = 1;
     slide.imageOffsetX = 0;
     slide.imageOffsetY = 0;
+    if (!currentDraft) return;
+    if (slide !== currentDraft.slides[activeSlideIndex]) { drawSlideSides(); return; } // dah tukar slide semasa muat naik
     refreshSlideImageUI(slide);
     drawSlideCanvas(slide);
   }
@@ -1802,16 +1838,17 @@
     return img.naturalWidth ? img : null;
   }
 
-  let drawGen = 0;
-  async function drawSlideCanvas(slide) {
-    const myGen = ++drawGen;
+  const drawGen = new WeakMap(); // canvas -> nombor lukisan terkini
+  async function drawSlideCanvas(slide, canvas = slideCanvas) {
+    const myGen = (drawGen.get(canvas) || 0) + 1;
+    drawGen.set(canvas, myGen);
     await ensureFontsLoaded();
     await logoReady;
     const img = slide.image ? await getSlideImage(slide.image) : null;
-    if (myGen !== drawGen) return; // a newer draw call superseded this one
+    if (myGen !== drawGen.get(canvas)) return; // a newer draw call superseded this one
 
-    const ctx = slideCanvas.getContext('2d');
-    const W = slideCanvas.width, H = slideCanvas.height;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
     let textColor;
