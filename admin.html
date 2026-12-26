@@ -262,6 +262,30 @@
     .wa-send .btn { background:#1B7F43; white-space:nowrap; }
     .wa-send .btn:hover:not(:disabled) { background:#156536; }
 
+    /* ABOUT ILLHAM */
+    .about-hero { background: var(--ink); color: var(--white); padding: 2.2rem 2rem; margin-bottom:1.2rem; }
+    .about-hero h2 { font-family:'Playfair Display', serif; font-weight:400; font-style:italic; font-size:1.9rem; line-height:1.25; margin-bottom:.9rem; text-wrap:balance; }
+    .about-hero p { font-size:.9rem; line-height:1.7; max-width:60ch; color: var(--blush); }
+    .about-hero .row-actions { margin-top:1.3rem; flex-wrap:wrap; }
+    .about-hero button { background:none; border:1px solid var(--mid); color: var(--white); }
+    .about-hero button:hover:not(:disabled) { background: var(--charcoal); }
+    .about-hero .row-status, .about-hero .row-status.ok { color: var(--blush); }
+    .about-letters { display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); list-style:none; background: var(--white); border:1px solid var(--light); margin-bottom:1.2rem; }
+    .about-letters li { padding:1.1rem .5rem; text-align:center; font-size:.8rem; color: var(--charcoal); }
+    .about-letters b { display:block; font-family:'Playfair Display', serif; font-weight:400; font-size:1.9rem; color: var(--ink); line-height:1.2; }
+    .about-card ul { padding-left:1.1rem; }
+    .about-card li, .about-card p { font-size:.86rem; line-height:1.65; color: var(--charcoal); }
+    .about-card li + li, .about-card p + p, .about-card ul + p, .about-card p + ul { margin-top:.5rem; }
+    .about-card li b, .about-card p b { color: var(--ink); font-weight:600; }
+    .about-card.todo { background:#F8EFD9; border-color:#E8D7A8; }
+    .about-card.todo li, .about-card.todo p { color:#5F470F; }
+    @container (max-width: 620px) { .about-letters { grid-template-columns: repeat(3, minmax(0,1fr)); } .about-hero { padding:1.6rem 1.3rem; } .about-hero h2 { font-size:1.5rem; } }
+
+    .about-card .row-actions { margin-top:1rem; }
+    .about-card textarea { min-height:190px; line-height:1.55; resize:vertical; }
+    .about-check { display:flex; align-items:center; gap:.5rem; font-size:.8rem; margin-bottom:.4rem; }
+    .about-check input { width:auto; }
+
     /* amaran log keluar auto */
     .idle-warn { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; width:min(440px, calc(100% - 32px)); background: var(--ink); color: var(--white); padding:1rem 1.2rem; border-radius:10px; box-shadow:0 12px 40px rgba(44,36,32,.35); display:flex; align-items:center; gap:1rem; font-size:.84rem; line-height:1.45; }
     .idle-warn[hidden] { display:none; }
@@ -471,6 +495,7 @@
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
   <symbol id="i-quote" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
   <symbol id="i-art" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 9v6l4.5-3-4.5-3z"/></symbol>
 </svg>
 <div class="shell" id="shell">
@@ -492,6 +517,7 @@
       <button class="navlink" data-section="karya" title="Karya"><svg class="ico" aria-hidden="true"><use href="#i-art"/></svg><span class="nl">Karya</span></button>
       <button class="navlink" data-section="tiktok" title="Draf TikTok"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg><span class="nl">Draf TikTok</span></button>
       <span class="nav-gap"></span>
+      <button class="navlink" data-section="about" title="About illham"><svg class="ico" aria-hidden="true"><use href="#i-about"/></svg><span class="nl">About illham</span></button>
       <button class="navlink" data-section="tetapan" title="Tetapan"><svg class="ico" aria-hidden="true"><use href="#i-set"/></svg><span class="nl">Tetapan</span></button>
     </nav>
     <div class="side-foot">
@@ -714,6 +740,28 @@
       </div>
     </section>
 
+    <section id="section-about" class="section" style="display:none">
+      <div class="about-hero">
+        <h2 id="aboutSlogan">Indah di mata, terkesan di jiwa.</h2>
+        <p id="aboutStory">Inspirasi yang menjadi Lukisan, Lakaran yang membawa Harmoni, seni Artistik yang hidup sebagai Memori.</p>
+        <div class="row-actions">
+          <button type="button" class="btn btn-small" data-about-copy="aboutSlogan">Salin Slogan</button>
+          <button type="button" class="btn btn-small" data-about-copy="aboutStory">Salin Brand Story</button>
+          <span class="row-status" id="aboutStatus" role="status"></span>
+        </div>
+      </div>
+      <ul class="about-letters" aria-label="Maksud ILLHAM">
+        <li><b>I</b>Inspirasi</li><li><b>L</b>Lukisan</li><li><b>L</b>Lakaran</li><li><b>H</b>Harmoni</li><li><b>A</b>Artistik</li><li><b>M</b>Memori</li>
+      </ul>
+      <div class="settings-grid" id="aboutNotes"></div>
+      <div class="row-actions" id="aboutTools" style="margin-top:1.2rem;flex-wrap:wrap;display:none">
+        <button type="button" class="btn btn-small" id="aboutAddBtn">+ Kad Baru</button>
+        <button type="button" class="btn btn-outline btn-small" id="aboutImportBtn">Import Dari Fail</button>
+        <input type="file" id="aboutImportFile" accept="application/json,.json" hidden/>
+      </div>
+      <span class="row-status" id="aboutNotesStatus" role="status"></span>
+    </section>
+
     <section id="section-tetapan" class="section" style="display:none">
       <div class="settings-grid">
         <div class="settings-card">
@@ -741,7 +789,7 @@
             <button type="button" class="btn btn-outline btn-small" id="backupCsvBtn">Tempahan (CSV)</button>
           </div>
           <span class="row-status" id="backupStatus" role="status"></span>
-          <p class="set-hint">JSON: tempahan, karya, draf TikTok dan bank kata. CSV: tempahan sahaja, boleh dibuka dalam Excel. Gambar tidak termasuk.</p>
+          <p class="set-hint">JSON: tempahan, karya, draf TikTok, bank kata dan nota About illham. CSV: tempahan sahaja, boleh dibuka dalam Excel. Gambar tidak termasuk.</p>
           <p class="set-hint">Fail ini ada nama, telefon dan alamat pelanggan. Simpan di tempat selamat dan jangan kongsi.</p>
         </div>
         <div class="settings-card wide">
@@ -873,6 +921,8 @@
   let galleryItems = [];
   let mfaFactorId = null;
   let draftHeld = false;
+  let aboutNotes = [], aboutEditId = null;
+  const aboutBox = document.getElementById('aboutNotes');
 
   const WA_TOKENS = { nama: 'Nama', no: 'No. Tempahan', saiz: 'Saiz', harga: 'Harga', deposit: 'Deposit', baki: 'Baki', tarikh: 'Tarikh Dijangka Siap', tracking: 'No. Tracking' };
   const WA_TEMPLATES = {
@@ -1117,6 +1167,7 @@
       }
       if (target === 'sebutharga') quoteFillOrderPicker();
       if (target === 'tetapan') renderBackupNote();
+      if (target === 'about') loadAboutNotes();
     });
   });
 
@@ -2658,7 +2709,9 @@
     }
     allOrders = [];
     customerEmailFilter = null;
-    [ordersList, customersList, financeList, financeStatsGrid, statsGrid].forEach(el => { el.innerHTML = ''; });
+    aboutNotes = [];
+    aboutEditId = null;
+    [aboutBox, ordersList, customersList, financeList, financeStatsGrid, statsGrid].forEach(el => { el.innerHTML = ''; });
     document.getElementById('loginPassword').value = '';
     showView('login');
   }
@@ -2735,7 +2788,7 @@
     const rows = [];
     for (;;) {
       const { data, error } = await supabase.from(table).select('*').order('id', { ascending: true }).range(rows.length, rows.length + 999);
-      if (error) throw new Error(table + ': ' + error.message);
+      if (error) throw Object.assign(new Error(table + ': ' + error.message), { code: error.code });
       rows.push(...data);
       if (data.length < 1000) return rows;
     }
@@ -2781,8 +2834,11 @@
     backupJsonBtn.disabled = backupCsvBtn.disabled = false;
   }
   backupJsonBtn.addEventListener('click', () => runBackup(async () => {
-    const names = ['orders', 'gallery_items', 'tiktok_drafts', 'word_bank'];
-    const rows = await Promise.all(names.map(fetchAllRows));
+    const names = ['orders', 'gallery_items', 'tiktok_drafts', 'word_bank', 'brand_notes'];
+    const rows = await Promise.all(names.map(n => fetchAllRows(n).catch(err => {
+      if (n === 'brand_notes' && isMissingTable(err)) return [];
+      throw err;
+    })));
     const data = { app: 'illham-admin', version: 1, exported_at: new Date().toISOString() };
     names.forEach((n, i) => { data[n] = rows[i]; });
     downloadText('illham-backup-' + qTodayStr() + '.json', JSON.stringify(data, null, 2), 'application/json');
@@ -2886,6 +2942,128 @@
     tplText.value = WA_TEMPLATES[tplActive].text;
     tplChanged();
     setStatus('tplStatus', 'Ayat asal dimasukkan. Tekan Simpan Templat untuk kekalkan.');
+  });
+
+  // ---------- About illham (kandungan dalam jadual brand_notes; jangan tulis kandungan dalam fail ini, repo public) ----------
+  document.querySelectorAll('[data-about-copy]').forEach(btn => btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById(btn.dataset.aboutCopy).textContent);
+      setStatus('aboutStatus', 'Disalin.', true);
+    } catch { setStatus('aboutStatus', 'Gagal salin. Cuba lagi.', false); }
+  }));
+
+  function isMissingTable(err) { return err?.code === 'PGRST205' || err?.code === '42P01'; }
+
+  async function loadAboutNotes() {
+    if (aboutEditId) return; // jangan ganti kad yang sedang diedit
+    const { data, error } = await supabase.from('brand_notes').select('*').order('display_order', { ascending: true });
+    document.getElementById('aboutTools').style.display = error ? 'none' : 'flex';
+    if (error) {
+      aboutBox.innerHTML = '';
+      setStatus('aboutNotesStatus', isMissingTable(error)
+        ? 'Nota belum boleh digunakan. Jadual brand_notes perlu dibuat dalam database dulu (PC office).'
+        : 'Gagal muat nota: ' + error.message, false);
+      return;
+    }
+    aboutNotes = data || [];
+    renderAboutNotes();
+    setStatus('aboutNotesStatus', aboutNotes.length ? '' : 'Belum ada nota. Import dari fail atau tambah kad baru.');
+  }
+
+  // format ringkas: baris bermula "- " jadi senarai, **teks** jadi tebal
+  function aboutBodyHtml(body) {
+    let html = '', inList = false;
+    for (const raw of String(body || '').split(/\r?\n/)) {
+      const line = raw.trim();
+      const item = line.startsWith('- ');
+      if (inList && !item) { html += '</ul>'; inList = false; }
+      if (!line) continue;
+      if (item && !inList) { html += '<ul>'; inList = true; }
+      const text = escapeHtml(item ? line.slice(2) : line).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      html += item ? '<li>' + text + '</li>' : '<p>' + text + '</p>';
+    }
+    return html + (inList ? '</ul>' : '');
+  }
+
+  function renderAboutNotes() {
+    const list = aboutEditId === 'new' ? [...aboutNotes, { id: 'new', title: '', body: '', highlight: false }] : aboutNotes;
+    aboutBox.innerHTML = list.map(n => n.id === aboutEditId ? `
+      <form class="settings-card about-card wide" data-note="${n.id}">
+        <div class="field"><label for="aboutTitle">Tajuk</label><input type="text" id="aboutTitle" maxlength="80" required/></div>
+        <div class="field"><label for="aboutBody">Isi</label><textarea id="aboutBody"></textarea></div>
+        <label class="about-check"><input type="checkbox" id="aboutHighlight"/> Tandakan sebagai belum diputuskan (kuning)</label>
+        <p class="set-hint">Mula baris dengan "- " untuk senarai. Guna **teks** untuk tebal.</p>
+        <div class="row-actions" style="flex-wrap:wrap">
+          <button type="submit" class="btn btn-small">Simpan</button>
+          <button type="button" class="btn btn-outline btn-small" data-note-act="cancel">Batal</button>
+          ${n.id === 'new' ? '' : '<button type="button" class="btn btn-outline btn-small" data-note-act="delete" style="border-color:var(--error);color:var(--error);margin-left:auto">Padam Kad</button>'}
+        </div>
+      </form>` : `
+      <div class="settings-card about-card${n.highlight ? ' todo wide' : ''}" data-note="${n.id}">
+        <h2>${escapeHtml(n.title)}</h2>
+        ${aboutBodyHtml(n.body)}
+        <div class="row-actions"><button type="button" class="btn btn-outline btn-small" data-note-act="edit">Edit</button></div>
+      </div>`).join('');
+    const cur = list.find(n => n.id === aboutEditId);
+    if (cur) {
+      document.getElementById('aboutTitle').value = cur.title;
+      document.getElementById('aboutBody').value = cur.body;
+      document.getElementById('aboutHighlight').checked = !!cur.highlight;
+      document.getElementById('aboutTitle').focus();
+    }
+  }
+
+  function aboutEditBusy() {
+    if (!aboutEditId) return false;
+    setStatus('aboutNotesStatus', 'Simpan atau batalkan kad yang sedang diedit dulu.', false);
+    return true;
+  }
+  async function aboutRun(query, okText) {
+    const { error } = await query;
+    if (error) { setStatus('aboutNotesStatus', 'Gagal: ' + error.message, false); return; }
+    aboutEditId = null;
+    await loadAboutNotes();
+    setStatus('aboutNotesStatus', okText, true);
+  }
+
+  aboutBox.addEventListener('click', e => {
+    const act = e.target.dataset.noteAct;
+    if (!act) return;
+    const id = e.target.closest('[data-note]').dataset.note;
+    if (act === 'edit' && !aboutEditBusy()) { aboutEditId = id; renderAboutNotes(); setStatus('aboutNotesStatus', ''); }
+    if (act === 'cancel') { aboutEditId = null; renderAboutNotes(); setStatus('aboutNotesStatus', ''); }
+    if (act === 'delete' && confirm('Padam kad ini? Tindakan ini tidak boleh dibatalkan.')) aboutRun(supabase.from('brand_notes').delete().eq('id', id), 'Kad dipadam.');
+  });
+  aboutBox.addEventListener('submit', async e => {
+    e.preventDefault();
+    const row = { title: document.getElementById('aboutTitle').value.trim(), body: document.getElementById('aboutBody').value.trim(), highlight: document.getElementById('aboutHighlight').checked };
+    if (!row.title) { setStatus('aboutNotesStatus', 'Isi tajuk dulu.', false); return; }
+    const btn = e.target.querySelector('[type="submit"]');
+    btn.disabled = true;
+    const nextOrder = Math.max(-1, ...aboutNotes.map(n => n.display_order)) + 1;
+    await aboutRun(aboutEditId === 'new'
+      ? supabase.from('brand_notes').insert({ ...row, display_order: nextOrder })
+      : supabase.from('brand_notes').update(row).eq('id', aboutEditId), 'Disimpan.');
+    btn.disabled = false;
+  });
+  document.getElementById('aboutAddBtn').addEventListener('click', () => { if (!aboutEditBusy()) { aboutEditId = 'new'; renderAboutNotes(); } });
+  document.getElementById('aboutImportBtn').addEventListener('click', () => { if (!aboutEditBusy()) document.getElementById('aboutImportFile').click(); });
+  document.getElementById('aboutImportFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let rows;
+    try {
+      const data = JSON.parse(await file.text());
+      const start = Math.max(-1, ...aboutNotes.map(n => n.display_order)) + 1;
+      rows = data.brand_notes.map((n, i) => {
+        if (typeof n.title !== 'string' || !n.title.trim() || typeof n.body !== 'string') throw new Error();
+        return { title: n.title.trim().slice(0, 80), body: n.body, highlight: !!n.highlight, display_order: start + i };
+      });
+      if (!rows.length) throw new Error();
+    } catch { setStatus('aboutNotesStatus', 'Fail ini tidak ada nota About illham yang sah.', false); return; }
+    if (aboutNotes.length && !confirm('Tambah ' + rows.length + ' kad kepada ' + aboutNotes.length + ' kad sedia ada?')) return;
+    aboutRun(supabase.from('brand_notes').insert(rows), rows.length + ' kad diimport.');
   });
 
   renderBackupNote();
