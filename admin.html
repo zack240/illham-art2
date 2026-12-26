@@ -333,6 +333,16 @@
     .tk-modal-x:hover { border-color: var(--mauve); background: var(--white); }
     body.tk-modal-open { overflow:hidden; }
     @media (max-width: 760px) { .tk-modal { padding: 0; } .tk-modal-panel { min-height:100%; margin:0; border:none; padding: 0 1rem 1.2rem; } }
+    /* butiran draf boleh lipat */
+    .draft-info { border:1px solid var(--light); background: var(--white); margin-bottom:1rem; }
+    .draft-info summary { display:flex; align-items:center; gap:.7rem; padding:.7rem .9rem; cursor:pointer; list-style:none; font-size:.86rem; }
+    .draft-info summary::-webkit-details-marker { display:none; }
+    .draft-info summary:focus-visible { outline:2px solid var(--charcoal); outline-offset:-2px; }
+    .draft-info-title { font-weight:600; color: var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .draft-info-meta { color:#75695F; font-size:.78rem; white-space:nowrap; flex:none; }
+    .draft-info summary .ico { width:1rem; height:1rem; margin-left:auto; transform:rotate(-90deg); transition:transform .2s; }
+    .draft-info[open] summary .ico { transform:rotate(90deg); }
+    .draft-info-body { padding:1rem .9rem 0; border-top:1px solid var(--light); }
     .tiktok-editor-grid { display:grid; grid-template-columns: 220px 1fr; gap: 1.5rem; margin-top: 1.5rem; }
     .word-bank-panel { display:flex; flex-direction:column; gap: 1.2rem; }
     .word-bank-cat h5 { font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color: var(--mid); margin-bottom:.5rem; }
@@ -647,32 +657,37 @@
       <div class="tk-modal-panel">
       <div class="tk-modal-head"><h3 id="tkModalTitle">Edit Draf</h3><button type="button" class="tk-modal-x" id="tkModalClose" aria-label="Tutup">✕</button></div>
       <div id="tiktokEditor" class="tiktok-editor">
-        <div class="field">
-          <label for="draftTitle">Tajuk Draf (untuk rujukan dalaman sahaja)</label>
-          <input type="text" id="draftTitle" placeholder="cth: Proses melukis potret kucing"/>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="draftStatus">Status</label>
-            <select id="draftStatus">
-              <option value="draf">Draf</option>
-              <option value="siap">Siap</option>
-              <option value="posted">Posted</option>
-            </select>
+        <details class="draft-info" id="draftInfo">
+          <summary title="Tajuk, status, tarikh, caption dan hashtag"><span class="draft-info-title" id="draftInfoTitle"></span><span class="draft-info-meta" id="draftInfoMeta"></span><svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+          <div class="draft-info-body">
+            <div class="field">
+              <label for="draftTitle">Tajuk Draf (untuk rujukan dalaman sahaja)</label>
+              <input type="text" id="draftTitle" placeholder="cth: Proses melukis potret kucing"/>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="draftStatus">Status</label>
+                <select id="draftStatus">
+                  <option value="draf">Draf</option>
+                  <option value="siap">Siap</option>
+                  <option value="posted">Posted</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="draftDate">Tarikh Dijadualkan</label>
+                <input type="date" id="draftDate"/>
+              </div>
+            </div>
+            <div class="field">
+              <label for="draftCaption">Caption</label>
+              <textarea id="draftCaption" rows="3"></textarea>
+            </div>
+            <div class="field">
+              <label for="draftHashtags">Hashtag</label>
+              <input type="text" id="draftHashtags" placeholder="#illhamart #bookmarklukisan ..."/>
+            </div>
           </div>
-          <div class="field">
-            <label for="draftDate">Tarikh Dijadualkan</label>
-            <input type="date" id="draftDate"/>
-          </div>
-        </div>
-        <div class="field">
-          <label for="draftCaption">Caption</label>
-          <textarea id="draftCaption" rows="3"></textarea>
-        </div>
-        <div class="field">
-          <label for="draftHashtags">Hashtag</label>
-          <input type="text" id="draftHashtags" placeholder="#illhamart #bookmarklukisan ..."/>
-        </div>
+        </details>
         <div class="row-actions" style="margin-bottom:1.5rem">
           <button type="button" class="btn-outline btn-small" id="copyCaptionBtn">Salin Caption + Hashtag</button>
           <button type="button" class="btn-outline btn-small" id="removeSlideBtnTop" style="margin-left:auto">Padam Slide Ini</button>
@@ -1390,6 +1405,8 @@
     draftDate.value = currentDraft.scheduled_date || '';
     draftCaption.value = currentDraft.caption || '';
     draftHashtags.value = currentDraft.hashtags || '';
+    draftInfo.open = !currentDraft.id; // draf baru: buka terus untuk isi tajuk
+    renderDraftInfo();
     document.getElementById('tkModalTitle').textContent = currentDraft.id ? 'Edit Draf' : 'Draf Baru';
     tiktokModal.style.display = 'flex';
     tiktokModal.scrollTop = 0;
@@ -1398,6 +1415,15 @@
     loadActiveSlideIntoForm();
     draftSnapshot = draftState();
   }
+
+  // ringkasan yang kekal nampak bila butiran draf dilipat
+  const draftInfo = document.getElementById('draftInfo');
+  function renderDraftInfo() {
+    document.getElementById('draftInfoTitle').textContent = draftTitle.value.trim() || '(Tiada tajuk)';
+    const date = draftDate.value ? draftDate.value.split('-').reverse().join('/') : '';
+    document.getElementById('draftInfoMeta').textContent = [draftStatus.selectedOptions[0]?.textContent, date].filter(Boolean).join(' · ');
+  }
+  draftInfo.addEventListener('input', renderDraftInfo);
 
   // keadaan borang untuk kesan perubahan belum simpan
   let draftSnapshot = '';
@@ -1954,6 +1980,7 @@
       copyCaptionBtn.textContent = 'Disalin!';
       setTimeout(() => { copyCaptionBtn.textContent = 'Salin Caption + Hashtag'; }, 1500);
     } catch {
+      draftInfo.open = true;
       alert('Gagal salin — sila salin manual dari field di atas.');
     }
   });
