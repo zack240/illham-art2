@@ -22,6 +22,11 @@ Laman jualan bookmark potret lukisan tangan: https://illham.art
 - Laman statik HTML/CSS/JS biasa. Tiada build step, tiada framework.
 - Warna jenama (CSS var dalam `index.html`): `--cream:#F5F0E8`, `--ink:#2C2420`, `--charcoal:#4A3F38`, `--mauve:#C4B0B8`, `--white:#FAF8F5`.
 
+## Identiti reka bentuk: curve
+- **Identiti illham ialah curve (lengkung).** Semua kotak mesti berbucu lengkung yang jelas: kad, medan, butang, popup, banner, preview. Jangan buat kotak berbucu tajam.
+- `admin.html`: guna `border-radius: var(--r)` (16px), jangan tulis nombor sendiri. Kotak baru: tambah selector dalam senarai "kotak tanpa lengkung sendiri" di hujung `<style>`.
+- Pengecualian: butang bulat (50%), ikon logo (8px), preview slide tengah (22px), popup penuh skrin di telefon, dan PNG yang dimuat turun (kekal segi empat penuh).
+
 ## Deploy
 - Hos: **GitHub Pages** (repo `zack240/illham-art2`, branch `main`). Push ke `main` = live dalam ~1 minit.
 - **Jangan guna Netlify** untuk projek ini.
