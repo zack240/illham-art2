@@ -25,7 +25,8 @@ Laman jualan bookmark potret lukisan tangan: https://illham.art
 ## Identiti reka bentuk: curve
 - **Identiti illham ialah curve (lengkung).** Semua kotak mesti berbucu lengkung yang jelas: kad, medan, butang, popup, banner, preview. Jangan buat kotak berbucu tajam.
 - `admin.html`: guna `border-radius: var(--r)` (16px), jangan tulis nombor sendiri. Kotak baru: tambah selector dalam senarai "kotak tanpa lengkung sendiri" di hujung `<style>`.
-- Pengecualian: butang bulat (50%), ikon logo (8px), preview slide tengah (22px), popup penuh skrin di telefon, dan PNG yang dimuat turun (kekal segi empat penuh).
+- Pengecualian: butang bulat (50%), ikon logo (25% saiznya), preview slide tengah (22px), popup penuh skrin di telefon, dan PNG yang dimuat turun (kekal segi empat penuh).
+- **Skala logo (ikon + tulisan):** tulisan 60% tinggi ikon, jarak 35%, ruang kosong keliling sekurang-kurangnya 60% ikon. Dalam `admin.html` ubah `--mark` sahaja. Saiz kecil guna `illham-wordmark.png`, bukan `illham-logo.png`.
 
 ## Deploy
 - Hos: **GitHub Pages** (repo `zack240/illham-art2`, branch `main`). Push ke `main` = live dalam ~1 minit.
