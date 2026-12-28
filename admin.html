@@ -306,7 +306,7 @@
     .idle-warn button { background: var(--white); color: var(--ink); white-space:nowrap; }
     .idle-warn button:hover:not(:disabled) { background: var(--blush); }
 
-    /* DRAF TIKTOK */
+    /* DRAF CONTENT */
     .tiktok-draft-card {
       background: var(--white); border: 1px solid var(--light); padding: 1rem 1.4rem; margin-bottom: .8rem;
       display:flex; justify-content:space-between; align-items:center; gap: 1rem; flex-wrap: wrap; cursor:pointer;
@@ -568,7 +568,7 @@
       <button class="navlink" data-section="kewangan" title="Kewangan"><svg class="ico" aria-hidden="true"><use href="#i-gaji"/></svg><span class="nl">Kewangan</span></button>
       <button class="navlink" data-section="sebutharga" title="Sebut Harga"><svg class="ico" aria-hidden="true"><use href="#i-quote"/></svg><span class="nl">Sebut Harga</span></button>
       <button class="navlink" data-section="karya" title="Karya"><svg class="ico" aria-hidden="true"><use href="#i-art"/></svg><span class="nl">Karya</span></button>
-      <button class="navlink" data-section="tiktok" title="Draf TikTok"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg><span class="nl">Draf TikTok</span></button>
+      <button class="navlink" data-section="tiktok" title="Draf Content"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg><span class="nl">Draf Content</span></button>
       <span class="nav-gap"></span>
       <button class="navlink" data-section="about" title="About illham"><svg class="ico" aria-hidden="true"><use href="#i-about"/></svg><span class="nl">About illham</span></button>
       <button class="navlink" data-section="tetapan" title="Tetapan"><svg class="ico" aria-hidden="true"><use href="#i-set"/></svg><span class="nl">Tetapan</span></button>
@@ -787,7 +787,7 @@
               <button type="button" class="btn btn-small" id="downloadSlideBtn">Muat Turun PNG</button>
               <button type="button" class="btn-outline btn-small" id="downloadAllBtn">Muat Turun Semua</button>
             </div>
-            <p class="hint">Pilih folder "Downloads", atau sub-folder di dalam Desktop (cth: Desktop &gt; Draf TikTok) — Chrome sekat folder Desktop/Documents utama secara terus atas sebab keselamatan.</p>
+            <p class="hint">Pilih folder "Downloads", atau sub-folder di dalam Desktop (cth: Desktop &gt; Draf Content) — Chrome sekat folder Desktop/Documents utama secara terus atas sebab keselamatan.</p>
           </div>
         </div>
       </div>
@@ -844,7 +844,7 @@
             <button type="button" class="btn btn-outline btn-small" id="backupCsvBtn">Tempahan (CSV)</button>
           </div>
           <span class="row-status" id="backupStatus" role="status"></span>
-          <p class="set-hint">JSON: tempahan, karya, draf TikTok, bank kata dan nota About illham. CSV: tempahan sahaja, boleh dibuka dalam Excel. Gambar tidak termasuk.</p>
+          <p class="set-hint">JSON: tempahan, karya, draf content, bank kata dan nota About illham. CSV: tempahan sahaja, boleh dibuka dalam Excel. Gambar tidak termasuk.</p>
           <p class="set-hint">Fail ini ada nama, telefon dan alamat pelanggan. Simpan di tempat selamat dan jangan kongsi.</p>
         </div>
         <div class="settings-card wide">
@@ -1375,7 +1375,7 @@
     await loadGalleryItems();
   });
 
-  // ===== DRAF TIKTOK =====
+  // ===== DRAF CONTENT =====
   const TIKTOK_STATUS_LABELS = { draf: 'Draf', siap: 'Siap', posted: 'Posted' };
   const WORD_CATEGORY_LABELS = { hook: 'Hook (Pembuka)', cta: 'CTA (Ajakan)', opener: 'Caption Opener', hashtag: 'Hashtag' };
   const BG_PRESETS = {
@@ -1958,7 +1958,7 @@
   }
 
   function safeDraftName() {
-    return (currentDraft.title || 'draf-tiktok').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'draf-tiktok';
+    return (currentDraft.title || 'draf-content').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'draf-content';
   }
 
   function canvasToPngBlob() {
@@ -2943,7 +2943,7 @@
     downloadText('illham-backup-' + qTodayStr() + '.json', JSON.stringify(data, null, 2), 'application/json');
     lsSet(BACKUP_KEY, data.exported_at);
     renderBackupNote();
-    return 'Dimuat turun: ' + rows[0].length + ' tempahan, ' + rows[1].length + ' karya, ' + rows[2].length + ' draf TikTok.';
+    return 'Dimuat turun: ' + rows[0].length + ' tempahan, ' + rows[1].length + ' karya, ' + rows[2].length + ' draf content.';
   }));
   backupCsvBtn.addEventListener('click', () => runBackup(async () => {
     const orders = (await fetchAllRows('orders')).sort((a, b) => a.queue_number - b.queue_number);
