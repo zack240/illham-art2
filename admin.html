@@ -760,8 +760,8 @@
             <div class="field">
               <label>Gambar Latar (pilihan)</label>
               <label class="file-drop" id="slideImageDrop" for="slideImageInput">
-                <input type="file" id="slideImageInput" accept="image/*"/>
-                <p id="slideImageHint">Jatuhkan gambar di sini atau klik untuk pilih (JPG/PNG, maks 8MB)</p>
+                <input type="file" id="slideImageInput" accept="image/*" multiple/>
+                <p id="slideImageHint">Jatuhkan gambar di sini atau klik untuk pilih. Boleh pilih banyak: satu gambar, satu slide (maks 8MB setiap satu)</p>
               </label>
               <div class="row-actions" id="slideImageControls" style="display:none;margin-top:.8rem;align-items:center">
                 <div class="field" style="flex:1;margin:0">
@@ -1482,7 +1482,7 @@
 
   function closeDraftEditor(force) {
     if (tiktokModal.style.display === 'none') return;
-    if (!force && currentDraft && draftState() !== draftSnapshot && !confirm('Ada perubahan belum disimpan. Tutup juga?')) return;
+    if (!force && currentDraft && (bulkProgress || draftState() !== draftSnapshot) && !confirm('Ada perubahan belum disimpan. Tutup juga?')) return;
     tiktokModal.style.display = 'none';
     document.body.classList.remove('tk-modal-open');
     currentDraft = null;
@@ -1638,12 +1638,13 @@
     drawSlideSides();
   }
 
+  let bulkProgress = ''; // teks kemajuan semasa muat naik banyak gambar; kosong = tiada
   function refreshSlideImageUI(slide) {
     const hasImage = !!slide.image;
     slideImageDrop.classList.toggle('has-file', hasImage);
-    slideImageHint.textContent = hasImage
-      ? 'Gambar dimuat naik — klik untuk tukar'
-      : 'Jatuhkan gambar di sini atau klik untuk pilih (JPG/PNG, maks 8MB)';
+    slideImageHint.textContent = bulkProgress || (hasImage
+      ? 'Klik untuk tukar gambar ini, atau pilih banyak untuk tambah slide'
+      : 'Jatuhkan gambar di sini atau klik untuk pilih. Boleh pilih banyak: satu gambar, satu slide (maks 8MB setiap satu)');
     slideImageControls.style.display = hasImage ? 'flex' : 'none';
     slidePanHint.style.display = hasImage ? 'block' : 'none';
     slideBgField.style.display = hasImage ? 'none' : 'block';
@@ -1711,9 +1712,79 @@
     drawSlideCanvas(slide);
   }
 
+  // banyak gambar sekali: satu gambar satu slide, ikut susunan nama fail.
+  // Slide aktif diisi dahulu jika belum ada gambar; selebihnya disisip selepasnya.
+  async function uploadManySlideImages(files) {
+    const draft = currentDraft;
+    const anchor = draft.slides[activeSlideIndex];
+    const baseName = (f) => f.name.replace(/\.[^.]*$/, '');
+    const failed = [];
+    const valid = files.filter(f => {
+      const why = !f.type.startsWith('image/') ? 'bukan gambar' : f.size > 8 * 1024 * 1024 ? 'lebih 8MB' : '';
+      if (why) failed.push(`${f.name} (${why})`);
+      return !why;
+    }).sort((a, b) => baseName(a).localeCompare(baseName(b), 'ms', { numeric: true }));
+    const paths = new Array(valid.length).fill(null);
+    let done = 0, next = 0;
+    const showProgress = () => { bulkProgress = `Memuat naik ${done}/${valid.length} gambar...`; slideImageHint.textContent = bulkProgress; };
+    const worker = async () => {
+      while (next < valid.length) {
+        const i = next++, file = valid[i];
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        const path = `${crypto.randomUUID()}.${ext}`;
+        try {
+          const { error } = await supabase.storage.from('tiktok-slide-images').upload(path, file, { contentType: file.type });
+          if (error) throw error;
+          paths[i] = path;
+        } catch (err) { failed.push(`${file.name} (${err.message})`); }
+        done++;
+        showProgress();
+      }
+    };
+    if (valid.length) {
+      showProgress();
+      saveDraftBtn.disabled = true; // elak simpan sebelum semua gambar masuk
+      await Promise.all([worker(), worker(), worker()]);
+      bulkProgress = '';
+      saveDraftBtn.disabled = false;
+    }
+    const uploaded = paths.filter(Boolean);
+    if (currentDraft !== draft) { // popup ditutup semasa muat naik: jangan tinggal fail yatim
+      if (uploaded.length) supabase.storage.from('tiktok-slide-images').remove(uploaded).catch(() => {});
+      if (currentDraft) refreshSlideImageUI(currentDraft.slides[activeSlideIndex]);
+      return;
+    }
+    if (uploaded.length) {
+      saveActiveSlideFromForm();
+      const placed = uploaded.map(image => ({ text: '', bg: 'white', image, imageScale: 1, imageOffsetX: 0, imageOffsetY: 0 }));
+      const at = draft.slides.indexOf(anchor); // slide mungkin dah dialih atau dipadam
+      const first = placed[0];
+      if (at >= 0 && !anchor.image) {
+        Object.assign(anchor, { image: first.image, imageScale: 1, imageOffsetX: 0, imageOffsetY: 0 });
+        placed[0] = anchor;
+        draft.slides.splice(at + 1, 0, ...placed.slice(1));
+      } else {
+        draft.slides.splice(at >= 0 ? at + 1 : draft.slides.length, 0, ...placed);
+      }
+      activeSlideIndex = draft.slides.indexOf(placed[0]);
+      renderSlideTabs();
+      loadActiveSlideIntoForm();
+    } else {
+      refreshSlideImageUI(draft.slides[activeSlideIndex]);
+    }
+    if (failed.length) alert(`${failed.length} gambar tidak dimasukkan:\n` + failed.join('\n'));
+  }
+
+  function handleSlideFiles(fileList) {
+    const files = [...fileList];
+    if (!files.length || !currentDraft || bulkProgress) return;
+    if (files.length === 1) uploadSlideImage(files[0]); // satu gambar: letak atau tukar pada slide aktif
+    else uploadManySlideImages(files);
+  }
+
   slideImageInput.addEventListener('change', () => {
-    const file = slideImageInput.files[0];
-    if (file) uploadSlideImage(file);
+    handleSlideFiles(slideImageInput.files);
+    slideImageInput.value = ''; // supaya fail yang sama boleh dipilih semula
   });
 
   slideImageDrop.addEventListener('dragover', (e) => { e.preventDefault(); slideImageDrop.classList.add('drag-over'); });
@@ -1721,8 +1792,7 @@
   slideImageDrop.addEventListener('drop', (e) => {
     e.preventDefault();
     slideImageDrop.classList.remove('drag-over');
-    const file = e.dataTransfer.files[0];
-    if (file) uploadSlideImage(file);
+    handleSlideFiles(e.dataTransfer.files);
   });
 
   removeSlideImageBtn.addEventListener('click', async () => {
@@ -1927,7 +1997,7 @@
     }
 
     if (textColor && slide.showText !== false) {
-      const text = (slide.text || '').trim() || 'Teks slide anda di sini';
+      const text = (slide.text || '').trim() || (img ? '' : 'Teks slide anda di sini'); // gambar tanpa teks: biar bersih
       const fontSize = slide.fontSize || 58;
       ctx.fillStyle = textColor;
       ctx.font = `italic 700 ${fontSize}px "Playfair Display", serif`;
